@@ -21,6 +21,57 @@ import {
   ResolutionResult,
 } from "@/api/builders/payload-builder.ts";
 
+/**
+ * 即梦 history 接口返回的 image.large_images[0].image_url 使用 CDN 模板 aigc_resize_mark，
+ * 水印（左上角"AI生成"）已烧进像素、签名锁死，改 URL 去 _mark 会 403。
+ * 下载版接口 /mweb/v1/get_local_item_list 返回同一张图的 aigc_resize（无水印）链接，
+ * 这里按 item id 把 URL 换成无水印版本；失败则回退原始 URL，不影响生成。
+ *
+ * 注意：无水印链接的 x-expires 有效期较短（约 2 小时），拿到后需尽快下载。
+ */
+async function applyCleanImageUrls(itemList: any[], refreshToken: string): Promise<any[]> {
+  try {
+    const ids = itemList.map((it) => it?.common_attr?.id).filter(Boolean);
+    if (!ids.length) return itemList;
+
+    const res: any = await request('post', '/mweb/v1/get_local_item_list', refreshToken, {
+      data: {
+        item_id_list: ids,
+        pack_item_opt: { scene: 1, need_data_integrity: true },
+        is_for_video_download: false,
+      },
+    });
+
+    const list: any[] = res?.item_list || [];
+    const cleanById = new Map<string, string>();
+    for (const it of list) {
+      const id = it?.common_attr?.id;
+      const url = it?.image?.large_images?.[0]?.image_url;
+      if (id && url && !String(url).includes('_mark')) {
+        cleanById.set(String(id), String(url).replace(/\\u0026/g, '&'));
+      }
+    }
+
+    if (!cleanById.size) {
+      logger.warn('get_local_item_list 未返回无水印图片URL，回退原始URL');
+      return itemList;
+    }
+
+    return itemList.map((it) => {
+      const cleanUrl = cleanById.get(String(it?.common_attr?.id));
+      if (!cleanUrl) return it;
+      const first = it?.image?.large_images?.[0] || {};
+      return {
+        ...it,
+        image: { ...(it.image || {}), large_images: [{ ...first, image_url: cleanUrl }] },
+      };
+    });
+  } catch (e: any) {
+    logger.warn(`获取无水印图片URL失败，回退原始URL: ${e?.message || e}`);
+    return itemList;
+  }
+}
+
 export const DEFAULT_MODEL = DEFAULT_IMAGE_MODEL;
 export const DEFAULT_MODEL_US = DEFAULT_IMAGE_MODEL_US;
 
@@ -263,7 +314,7 @@ export async function generateImageComposition(
     };
   }, historyId);
 
-  const item_list = finalTaskInfo.item_list || [];
+  const item_list = await applyCleanImageUrls(finalTaskInfo.item_list || [], refreshToken);
   const resultImageUrls = extractImageUrls(item_list);
 
   if (resultImageUrls.length === 0 && item_list.length > 0) {
@@ -464,7 +515,7 @@ async function generateImagesInternal(
     };
   }, historyId);
 
-  const item_list = finalTaskInfo.item_list || [];
+  const item_list = await applyCleanImageUrls(finalTaskInfo.item_list || [], refreshToken);
   const imageUrls = extractImageUrls(item_list);
 
   if (imageUrls.length === 0 && item_list.length > 0) {
@@ -610,7 +661,7 @@ async function generateJimeng4xMultiImages(
     };
   }, historyId);
 
-  const item_list = finalTaskInfo.item_list || [];
+  const item_list = await applyCleanImageUrls(finalTaskInfo.item_list || [], refreshToken);
   const imageUrls = extractImageUrls(item_list);
 
   if (imageUrls.length === 0 && item_list.length > 0) {

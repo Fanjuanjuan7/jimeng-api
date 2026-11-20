@@ -778,3 +778,32 @@ GPL v3 License - 详见 [LICENSE](LICENSE) 文件
 ## ⚠️ 免责声明
 
 本项目仅供学习和研究使用，请遵守相关服务条款和法律法规。使用本项目所产生的任何后果由使用者自行承担。
+
+---
+
+## 🔧 本 Fork 的改动（Fanjuanjuan7）
+
+### 修复：生成图片仍带「AI生成」水印
+
+- **问题**：上游 v1.9.7 的图片只读 `image.large_images[0].image_url`，该字段是 CDN 的**带水印渲染**模板 `aigc_resize_mark`（水印已烧进像素，把 `_mark` 改成无 mark 会因签名校验返回 403）。即梦网页端「下载」走的是另一条导出通道，所以账号里关掉「AI生成水印」设置只对网页生效，对接口无效。
+- **修复**：生成完成后调用下载版接口 `/mweb/v1/get_local_item_list`（`item_id_list` + `pack_item_opt.scene=1`），按 item id 取同图的 `aigc_resize`（无水印）链接替换；若取不到则自动回退原始链接，不影响出图。
+- **改动文件**：`src/api/controllers/images.ts` —— 新增 `applyCleanImageUrls()`，并在文生图 / 图生图合成 / 多图生成三条路径调用。
+- **注意**：无水印链接的 `x-expires` 有效期较短（约 2 小时），拿到 URL 后需尽快下载保存。
+
+### 安装（换电脑 / 新机器）
+
+镜像（GitHub Actions 自动构建，tag 推送后发布）：
+
+```bash
+docker pull ghcr.io/fanjuanjuan7/jimeng-api:latest
+docker run -d --name jimeng-api -p 5100:5100 ghcr.io/fanjuanjuan7/jimeng-api:latest
+```
+
+或者从源码自建：
+
+```bash
+git clone https://github.com/Fanjuanjuan7/jimeng-api.git
+cd jimeng-api
+docker build -t jimeng-api:local .
+docker run -d --name jimeng-api -p 5100:5100 jimeng-api:local
+```
