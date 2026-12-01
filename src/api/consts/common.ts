@@ -29,8 +29,8 @@ export const PLATFORM_CODE = "7";
 // 版本代码
 export const VERSION_CODE = "8.4.0";
 
-// 默认模型
-export const DEFAULT_IMAGE_MODEL = "jimeng-4.5";
+// 默认模型（即梦官网当前默认出图模型为 Seedream 5.0 Lite）
+export const DEFAULT_IMAGE_MODEL = "jimeng-5.0";
 export const DEFAULT_IMAGE_MODEL_US = "jimeng-4.5";
 export const DEFAULT_VIDEO_MODEL = "jimeng-video-3.5-pro";
 
@@ -38,11 +38,30 @@ export const DEFAULT_VIDEO_MODEL = "jimeng-video-3.5-pro";
 export const DRAFT_VERSION = "3.3.7";
 export const DRAFT_MIN_VERSION = "3.0.2";
 
-// 图像模型映射
+// 图像模型映射（国内站）
+// 左侧 = 调用方在 model 字段里填的名字；右侧 = 即梦内部 model_req_key
+// 兼容多种写法：jimeng-5.0 / seedream-5.0-lite / jimeng-image-5.0-lite 都指向同一模型
 export const IMAGE_MODEL_MAP = {
+  // ── Seedream 5.0 系列（官网显示：Seedream 5.0 Lite / 5.0 Pro）──
+  "jimeng-5.0": "high_aes_general_v50",
+  "jimeng-5.0-lite": "high_aes_general_v50",
+  "jimeng-image-5.0-lite": "high_aes_general_v50",
+  "seedream-5.0-lite": "high_aes_general_v50",
+  "jimeng-5.0-pro": "high_aes_general_v50p_large",
+  "jimeng-image-5.0-pro": "high_aes_general_v50p_large",
+  "seedream-5.0-pro": "high_aes_general_v50p_large",
+  // ── 4.x 系列 ──
+  "jimeng-4.7": "high_aes_general_v43",
+  "jimeng-image-4.7": "high_aes_general_v43",
+  "jimeng-4.6": "high_aes_general_v42",
+  "jimeng-image-4.6": "high_aes_general_v42",
   "jimeng-4.5": "high_aes_general_v40l",
+  "jimeng-image-4.5": "high_aes_general_v40l",
   "jimeng-4.1": "high_aes_general_v41",
+  "jimeng-image-4.1": "high_aes_general_v41",
   "jimeng-4.0": "high_aes_general_v40",
+  "jimeng-image-4.0": "high_aes_general_v40",
+  // ── 3.x / 2.x 系列 ──
   "jimeng-3.1": "high_aes_general_v30l_art_fangzhou:general_v3.0_18b",
   "jimeng-3.0": "high_aes_general_v30l:general_v3.0_18b",
   "jimeng-2.1": "high_aes_general_v21_L:general_v2.1_L",

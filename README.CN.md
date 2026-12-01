@@ -807,3 +807,23 @@ cd jimeng-api
 docker build -t jimeng-api:local .
 docker run -d --name jimeng-api -p 5100:5100 jimeng-api:local
 ```
+
+### 模型名称对照表（2026-11 实测）
+
+即梦官网改版后模型叫法变了（原来的「5.0」现在显示为 **Seedream 5.0 Lite**）。本 Fork 已补齐映射，**n8n 的 `model` 字段按下表填**即可，多种写法指向同一个模型：
+
+| 即梦官网显示名 | n8n 里填（推荐） | 兼容写法（同样可用） | 说明 |
+| :--- | :--- | :--- | :--- |
+| Seedream 5.0 Lite（默认） | `jimeng-5.0` | `seedream-5.0-lite`、`jimeng-5.0-lite`、`jimeng-image-5.0-lite`、`high_aes_general_v50` | 当前主力模型，效果最好 |
+| Seedream 5.0 Pro | `jimeng-5.0-pro` | `seedream-5.0-pro`、`jimeng-image-5.0-pro`、`high_aes_general_v50p_large` | 单次返回 2 张（其他模型 4 张） |
+| Seedream 4.7 | `jimeng-4.7` | `jimeng-image-4.7`、`high_aes_general_v43` | |
+| Seedream 4.6 | `jimeng-4.6` | `jimeng-image-4.6`、`high_aes_general_v42` | |
+| Seedream 4.5 | `jimeng-4.5` | `jimeng-image-4.5`、`high_aes_general_v40l` | 旧默认模型 |
+| Seedream 4.1 | `jimeng-4.1` | `jimeng-image-4.1`、`high_aes_general_v41` | |
+| Seedream 4.0 | `jimeng-4.0` | `jimeng-image-4.0`、`high_aes_general_v40` | |
+| 即梦 3.1 / 3.0 | `jimeng-3.1` / `jimeng-3.0` | — | 1K 为主 |
+| 即梦 2.1 / 2.0 Pro / 2.0 | `jimeng-2.1` / `jimeng-2.0-pro` / `jimeng-2.0` | — | 老模型 |
+
+也可以直接填即梦原始 `model_req_key`（如 `high_aes_general_v50`），服务会原样透传。
+
+**注意**：填了不认识的模型名现在会**直接报错并列出可用模型**，不再静默回退到 4.5 —— 之前正是静默回退，导致「以为在用 5.0，其实出的是 4.5」，容易白花钱还以为是模型不行。

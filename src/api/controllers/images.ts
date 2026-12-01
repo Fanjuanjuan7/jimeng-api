@@ -89,6 +89,11 @@ export function getModel(model: string, isInternational: boolean): ModelResult {
   const modelMap = isInternational ? IMAGE_MODEL_MAP_US : IMAGE_MODEL_MAP;
   const defaultModel = isInternational ? DEFAULT_MODEL_US : DEFAULT_MODEL;
 
+  // 未传模型：用默认模型
+  if (!model) {
+    return { model: modelMap[defaultModel], userModel: defaultModel };
+  }
+
   if (isInternational && !modelMap[model]) {
     // 如果传入的是国内站默认模型，回退到国际站默认模型
     if (model === DEFAULT_MODEL) {
@@ -99,13 +104,23 @@ export function getModel(model: string, isInternational: boolean): ModelResult {
     throw new Error(`国际版不支持模型 "${model}"。支持的模型: ${supportedModels}`);
   }
 
-  const effectiveUserModel = modelMap[model] ? model : defaultModel;
-  return { model: modelMap[effectiveUserModel], userModel: effectiveUserModel };
+  if (modelMap[model]) {
+    return { model: modelMap[model], userModel: model };
+  }
+
+  // 国内站：允许直接透传即梦原始 model_req_key（如 high_aes_general_v50）
+  if (/^(high_aes_|dreamina_|text2img_)/i.test(model)) {
+    logger.warn(`模型 "${model}" 不在预设映射中，按即梦原始 model_req_key 透传`);
+    return { model, userModel: model };
+  }
+
+  // 不再静默回退到默认模型：否则填错名字会悄悄用别的模型出图
+  throw new Error(
+    `不支持的模型 "${model}"。可用模型: ${Object.keys(modelMap).join(', ')}；` +
+      `也可以直接填写即梦原始 model_req_key（如 high_aes_general_v50）`
+  );
 }
 
-/**
- * 记录分辨率信息
- */
 function logResolutionInfo(userModel: string, resolution: ResolutionResult, regionInfo: RegionInfo) {
   if (!resolution.isForced) return;
 
