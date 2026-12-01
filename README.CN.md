@@ -824,6 +824,7 @@ docker run -d --name jimeng-api -p 5100:5100 jimeng-api:local
 | 即梦 3.1 / 3.0 | `jimeng-3.1` / `jimeng-3.0` | — | 1K 为主 |
 | 即梦 2.1 / 2.0 Pro / 2.0 | `jimeng-2.1` / `jimeng-2.0-pro` / `jimeng-2.0` | — | 老模型 |
 
-也可以直接填即梦原始 `model_req_key`（如 `high_aes_general_v50`），服务会原样透传。
+也可以直接填即梦原始 `model_req_key`（如 `high_aes_general_v50`），服务会原样透传；
+官网显示名也能直接填（`Seedream 5.0 Lite`、`seedream 5.0 lite`、`Seedream_5.0_Pro` 都会被自动归一化匹配）。
 
 **注意**：填了不认识的模型名现在会**直接报错并列出可用模型**，不再静默回退到 4.5 —— 之前正是静默回退，导致「以为在用 5.0，其实出的是 4.5」，容易白花钱还以为是模型不行。

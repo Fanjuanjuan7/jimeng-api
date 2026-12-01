@@ -108,6 +108,12 @@ export function getModel(model: string, isInternational: boolean): ModelResult {
     return { model: modelMap[model], userModel: model };
   }
 
+  // 兼容官网显示名/大小写/空格/下划线写法： "Seedream 5.0 Lite" → "seedream-5.0-lite"
+  const normalized = model.trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (normalized !== model && modelMap[normalized]) {
+    return { model: modelMap[normalized], userModel: normalized };
+  }
+
   // 国内站：允许直接透传即梦原始 model_req_key（如 high_aes_general_v50）
   if (/^(high_aes_|dreamina_|text2img_)/i.test(model)) {
     logger.warn(`模型 "${model}" 不在预设映射中，按即梦原始 model_req_key 透传`);
